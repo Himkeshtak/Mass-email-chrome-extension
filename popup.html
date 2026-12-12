@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SheetMail</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">S</span>
+      <div><h1>SheetMail</h1><p>Personalized email, directly from Sheets</p></div>
+    </div>
+    <span id="connection-dot" class="status-dot" title="Not connected"></span>
+  </header>
+
+  <main>
+    <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+
+    <section class="card" aria-labelledby="account-heading">
+      <div class="section-heading"><span class="step">1</span><h2 id="account-heading">Google account</h2></div>
+      <div class="account-row">
+        <div><strong id="account-email">Not connected</strong><p id="account-help">Connect the Gmail account you want to send from.</p></div>
+        <button id="connect-button" class="button secondary" type="button">Connect</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="sheet-heading">
+      <div class="section-heading"><span class="step">2</span><h2 id="sheet-heading">Recipients from Google Sheets</h2></div>
+      <label for="sheet-url">Spreadsheet URL</label>
+      <input id="sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off">
+      <div class="inline-fields">
+        <div class="grow"><label for="sheet-tab">Tab name <span class="optional">optional</span></label><input id="sheet-tab" type="text" placeholder="First tab" autocomplete="off"></div>
+        <button id="load-sheet-button" class="button secondary align-end" type="button">Load sheet</button>
+      </div>
+      <div id="sheet-summary" class="summary hidden"></div>
+      <div id="email-column-field" class="hidden">
+        <label for="email-column">Column containing recipient email addresses</label>
+        <select id="email-column"></select>
+        <p class="hint">Use column names anywhere in your draft: <code>{{Name}}</code>, <code>{{Statement}}</code>, <code>{{Amount}}</code>.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="template-heading">
+      <div class="section-heading"><span class="step">3</span><h2 id="template-heading">Base email</h2></div>
+      <div class="segmented" role="group" aria-label="Template type">
+        <button id="draft-mode-button" class="segment active" type="button">Gmail draft</button>
+        <button id="manual-mode-button" class="segment" type="button">Plain text</button>
+      </div>
+      <div id="draft-fields">
+        <label for="draft-select">Choose a draft from Gmail</label>
+        <div class="inline-fields">
+          <select id="draft-select" class="grow"><option value="">Load drafts…</option></select>
+          <button id="refresh-drafts-button" class="icon-button align-end" type="button" title="Refresh drafts" aria-label="Refresh Gmail drafts">↻</button>
+        </div>
+        <p class="hint">Create a draft in Gmail with placeholders, then select it here. Rich formatting is kept.</p>
+      </div>
+      <div id="manual-fields" class="hidden">
+        <label for="manual-subject">Subject</label>
+        <input id="manual-subject" type="text" placeholder="Your statement, {{Name}}">
+        <label for="manual-body">Body</label>
+        <textarea id="manual-body" rows="7" placeholder="Hi {{Name}},&#10;&#10;{{Statement}}&#10;&#10;Regards"></textarea>
+      </div>
+      <div id="draft-summary" class="summary hidden"></div>
+    </section>
+
+    <section class="card" aria-labelledby="preview-heading">
+      <div class="section-heading"><span class="step">4</span><h2 id="preview-heading">Preview & send</h2></div>
+      <div class="preview-nav">
+        <button id="previous-preview" class="icon-button" type="button" aria-label="Previous recipient">‹</button>
+        <span id="preview-position">Recipient 1 of 1</span>
+        <button id="next-preview" class="icon-button" type="button" aria-label="Next recipient">›</button>
+      </div>
+      <div id="preview-meta" class="preview-meta">Load a sheet and template to preview.</div>
+      <iframe id="preview-frame" title="Personalized email preview" sandbox="" referrerpolicy="no-referrer"></iframe>
+      <details class="plain-preview"><summary>Plain-text version</summary><pre id="preview-text"></pre></details>
+      <label for="send-delay">Delay between emails <span class="optional">seconds</span></label>
+      <input id="send-delay" type="number" min="1" max="600" step="1" value="2">
+      <p class="hint">Sending is sequential to reduce rate-limit errors. Gmail’s daily and account quotas still apply.</p>
+      <button id="start-button" class="button primary full-width" type="button">Start personalized campaign</button>
+
+      <div id="campaign-panel" class="campaign-panel hidden">
+        <div class="campaign-title-row"><strong id="campaign-status">Campaign</strong><span id="campaign-totals"></span></div>
+        <div class="progress-track" role="progressbar" aria-label="Campaign progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div>
+        <p id="campaign-detail" class="hint"></p>
+        <div class="button-grid">
+          <button id="pause-button" class="button secondary" type="button">Pause</button>
+          <button id="resume-button" class="button secondary" type="button">Resume</button>
+          <button id="retry-button" class="button secondary" type="button">Retry failed</button>
+          <button id="export-button" class="button secondary" type="button">Export CSV</button>
+        </div>
+        <div id="interrupted-actions" class="interrupted hidden">
+          <p>Check Gmail Sent to avoid sending a duplicate.</p>
+          <button id="retry-interrupted-button" class="button secondary" type="button">Retry interrupted</button>
+          <button id="skip-interrupted-button" class="button secondary" type="button">Mark as sent & continue</button>
+        </div>
+        <button id="cancel-button" class="text-button danger" type="button">Stop campaign</button>
+      </div>
+    </section>
+
+    <aside class="responsible-use">
+      <strong>Send responsibly.</strong> Only contact people who expect your email, honor opt-outs, and follow applicable anti-spam laws. This extension does not bypass Gmail limits.
+    </aside>
+  </main>
+  <footer>Data stays in your browser and Google account. <button id="privacy-button" class="text-button" type="button">Privacy</button></footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

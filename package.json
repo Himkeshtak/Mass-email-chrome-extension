@@ -1,0 +1,13 @@
+{
+  "name": "sheetmail-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend-free personalized Gmail sender for Google Sheets",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

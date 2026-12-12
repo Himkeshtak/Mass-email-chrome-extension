@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SheetMail tests</title>
+  <script>
+    window.addEventListener("error", (event) => {
+      document.title = "FAIL";
+      document.body.textContent = `FAILED: ${event.message}`;
+    });
+    window.addEventListener("unhandledrejection", (event) => {
+      document.title = "FAIL";
+      document.body.textContent = `FAILED: ${event.reason?.message || event.reason}`;
+    });
+  </script>
+</head>
+<body>
+  <pre id="result">Running…</pre>
+  <script type="module" src="./browser-tests.js"></script>
+</body>
+</html>
